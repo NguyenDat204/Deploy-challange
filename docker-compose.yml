@@ -1,0 +1,10 @@
+services:
+  app:
+    build: .
+    ports:
+      - '3000:3000'
+    environment:
+      - NODE_ENV=production
+    # ❌ THIẾU: restart policy
+    # TODO: Thêm restart policy tại đây
+    # Yêu cầu: Dùng policy 'unless-stopped'
