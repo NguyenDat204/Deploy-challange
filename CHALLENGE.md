@@ -91,7 +91,7 @@ Khi Docker gửi lệnh dừng → app nhận **signal SIGTERM** → app phải:
 
 **Test:** `docker ps` → cột STATUS phải hiện `(healthy)`
 
----
+----
 
 ### Task 4: Thêm Restart Policy vào `docker-compose.yml`
 

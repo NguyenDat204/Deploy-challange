@@ -19,12 +19,17 @@ app.get('/', (req, res) => {
     });
 });
 
-// ❌ THIẾU: Health check endpoint
-// TODO: Triển khai health check endpoint tại đây
-// Yêu cầu:
-// - Route: GET /health
-// - Status code: 200
-// - Response: JSON với status, uptime, timestamp
+// ✅ TRIỂN KHAI: Health check endpoint
+// Route: GET /health
+// Status code: 200
+// Response: JSON với status, uptime, timestamp
+app.get('/health', (req, res) => {
+    res.status(200).json({
+        status: 'ok',
+        uptime: process.uptime(),
+        timestamp: new Date().toISOString(),
+    });
+});
 
 app.get('/api/info', (req, res) => {
     res.json({
@@ -59,15 +64,26 @@ app.get('/api/students/:id', (req, res) => {
 // =============================================
 // START SERVER
 // =============================================
-// ❌ THIẾU: Lưu server reference để graceful shutdown
-app.listen(PORT, () => {
+// ✅ TRIỂN KHAI: Lưu server reference để graceful shutdown
+const server = app.listen(PORT, () => {
     console.log(`🚀 Server running at http://localhost:${PORT}`);
 });
 
-// ❌ THIẾU: Graceful shutdown handlers
-// TODO: Triển khai SIGTERM và SIGINT handlers
-// Yêu cầu:
-// - Lắng nghe SIGTERM signal (Docker stop)
-// - Lắng nghe SIGINT signal (Ctrl+C)
-// - Đóng server gracefully trước khi exit
-// - Log thông báo shutdown
+// ✅ TRIỂN KHAI: Graceful shutdown handlers
+// Lắng nghe SIGTERM signal (Docker stop) và SIGINT signal (Ctrl+C)
+const gracefulShutdown = (signal) => {
+    console.log(`\n🛑 Signal ${signal} received. Shutting down gracefully...`);
+    server.close(() => {
+        console.log('✅ Server closed.');
+        process.exit(0);
+    });
+
+    // Nếu server không đóng kịp trong 10s, force exit
+    setTimeout(() => {
+        console.error('Could not close connections in time, forcefully shutting down');
+        process.exit(1);
+    }, 10000);
+};
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
